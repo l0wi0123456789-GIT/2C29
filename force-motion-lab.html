@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unit 11: Force &amp; Motion — Interactive Sandbox Lab</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f8fafc;
+      background-color: #0b1120;
+      background-image: linear-gradient(to right, #38bdf80a 1px, transparent 1px),
+        linear-gradient(to bottom, #38bdf80a 1px, transparent 1px);
+      background-size: 28px 28px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .shrink-0 { flex-shrink: 0; }
+    .w-full { width: 100%; }
+    .text-left { text-align: left; }
+    .font-bold, .font-extrabold { font-weight: 700; }
+    .text-white { color: #f8fafc; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-sky-300 { color: #7dd3fc; }
+    .text-sky-400 { color: #38bdf8; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-amber-200 { color: #fde68a; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-400 { color: #fbbf24; }
+    .text-rose-100 { color: #ffe4e6; }
+    .text-rose-300 { color: #fda4af; }
+    .bg-slate-800 { background: #1e293b; }
+    .bg-slate-900 { background: #0f172a; }
+    .bg-slate-950 { background: #020617; }
+    .bg-sky-500 { background: #0ea5e9; }
+    .bg-rose-500 { background: #f43f5e; }
+    .bg-emerald-950 { background: #022c22; }
+    .bg-rose-950 { background: #4c0519; }
+    .border-slate-800 { border-color: #1e293b; }
+    .border-slate-700 { border-color: #334155; }
+    .rounded-xl { border-radius: .8rem; }
+    header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid #1e293b; background: #020617f2; padding: .65rem 1rem; backdrop-filter: blur(12px); }
+    header > div { max-width: 1440px; margin: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    header > div > div:first-child { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+    header > div > div:first-child > div:first-child { width: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; border: 1px solid #38bdf866; border-radius: .7rem; background: #0ea5e922; color: #7dd3fc; display: grid; place-items: center; }
+    header > div > div:last-child { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    header > div > div:last-child > div { min-height: 2.5rem; display: flex; align-items: center; gap: .35rem; padding: .4rem .65rem; border: 1px solid #1e293b; border-radius: .7rem; background: #0f172a; white-space: nowrap; }
+    header > div > div:last-child > button { min-width: 2.5rem; min-height: 2.5rem; border: 1px solid #334155; border-radius: .7rem; background: #0f172a; color: #e2e8f0; }
+    header h1 { margin: 0; font-size: .95rem; }
+    header p { margin: .2rem 0 0; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; width: 100%; max-width: 1440px; margin: auto; padding: 1rem; }
+    main > section { min-width: 0; border: 1px solid #1e293b; border-radius: 1rem; background: #111827ed; padding: 1rem; box-shadow: 0 12px 30px #0003; }
+    #sector-tabs { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    #sector-tabs button, #sandbox-reset, #sandbox-run, #submit, #continue, #close-diagnostic, #restart { border-radius: .65rem; padding: .55rem .8rem; font-size: .78rem; }
+    #sector-tabs button { white-space: nowrap; border: 1px solid #334155; background: #020617; color: #cbd5e1; }
+    #sector-tabs button:hover { border-color: #38bdf8; }
+    #canvas-wrap { position: relative; height: 320px; min-height: 220px; overflow: hidden; border: 1px solid #1e293b; border-radius: .8rem; background: #020617; }
+    #canvas-sector, #readout { border: 1px solid #334155; border-radius: .5rem; background: #020617ed; padding: .35rem .55rem; font-size: .68rem; }
+    #canvas-sector { display: block; position: static; flex: 0 1 auto; width: max-content; max-width: 100%; white-space: normal; overflow-wrap: normal; }
+    #canvas-wrap > div:nth-of-type(1) { position: absolute; top: .7rem; left: .7rem; z-index: 2; display: flex; align-items: flex-start; gap: .45rem; flex-wrap: wrap; width: 47%; max-width: 47%; }
+    #readout { position: absolute; top: .7rem; right: .7rem; z-index: 2; color: #6ee7b7; }
+    #sandbox-title { font-size: .75rem; }
+    #sandbox-controls-panel > div:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; }
+    #sandbox-controls-panel > div:first-child > div:last-child { display: flex; align-items: center; gap: .45rem; }
+    #sandbox-reset { border: 0; background: #1e293b; color: #e2e8f0; }
+    #sandbox-run, #continue, #restart { border: 0; background: #0ea5e9; color: #020617; font-weight: 800; }
+    #controls { min-height: 48px; }
+    #controls label { min-width: 0; }
+    #controls label > span:first-child { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+    #controls label > span:first-child > span:first-child { min-width: 0; }
+    #controls label > span:first-child > span:last-child { flex-shrink: 0; white-space: nowrap; }
+    #controls select, #controls input { margin-top: .25rem; }
+    #controls select { width: 100%; border: 1px solid #334155; border-radius: .5rem; background: #0f172a; padding: .55rem; color: #e2e8f0; }
+    #controls input { accent-color: #38bdf8; width: 100%; }
+    #question { margin: 0 0 .75rem; border: 1px solid #1e293b; border-radius: .8rem; background: #020617; padding: 1rem; font-size: .9rem; line-height: 1.6; }
+    main > section:last-child > div:first-child > div:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+    #challenge, #sector-progress { display: inline-block; line-height: 1.4; }
+    #challenge { padding: .35rem .6rem; border: 1px solid #f59e0b66; border-radius: .55rem; background: #f59e0b18; color: #fcd34d; font-size: .75rem; font-weight: 700; }
+    #sector-progress { color: #94a3b8; font-size: .75rem; }
+    #options { display: flex; flex-direction: column; gap: .5rem; }
+    #options button { display: flex; align-items: flex-start; gap: .75rem; width: 100%; border: 1px solid #1e293b; border-radius: .8rem; background: #020617; padding: .8rem; color: #cbd5e1; text-align: left; line-height: 1.5; }
+    #options button:hover:not(:disabled) { border-color: #64748b; }
+    #submit-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; border-top: 1px solid #1e293b; padding-top: .8rem; }
+    main > section:first-child > div:last-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; line-height: 1.5; }
+    #progress { margin-left: auto; white-space: nowrap; }
+    #feedback { margin-top: .75rem; border-radius: .8rem; }
+    #trial-feedback { border: 1px solid #334155; border-radius: .75rem; background: #0b1120; padding: .75rem; color: #cbd5e1; font-size: .75rem; line-height: 1.5; }
+    #trial-feedback[data-status="matched"] { border-color: #10b98180; }
+    #trial-feedback[data-status="off-track"] { border-color: #f59e0b90; }
+    #trial-feedback { display: grid; grid-template-columns: 1fr; gap: .55rem; }
+    .trial-card { border: 1px solid #334155; border-radius: .6rem; background: #020617; padding: .65rem; }
+    .trial-card h3 { margin: 0 0 .25rem; color: #7dd3fc; font-size: .67rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .trial-card p { margin: 0; color: #cbd5e1; }
+    #theory-only { border: 1px solid #0ea5e966; border-radius: .8rem; background: #020617ed; padding: 1rem; }
+    #theory-only h2 { margin: 0 0 .5rem; color: #7dd3fc; font-size: 1rem; }
+    #theory-only > p { margin: 0 0 .85rem; color: #cbd5e1; font-size: .85rem; line-height: 1.55; }
+    #theory-note { border: 1px solid #334155; border-radius: .65rem; background: #0f172a; padding: .75rem; color: #e2e8f0; font-size: .85rem; line-height: 1.55; }
+    #sandbox-controls-panel { min-width: 0; border: 1px solid #1e3a5f; border-radius: .8rem; background: #020617ed; padding: .8rem; }
+    #theory-only[hidden], #canvas-wrap[hidden], #sandbox-controls-panel[hidden] { display: none !important; }
+    #controls label { font-size: .75rem; }
+    #controls label > span:first-child { min-height: 2rem; }
+    #controls input[type="range"] {
+      min-height: 1.5rem;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    #controls input[type="range"]::-webkit-slider-runnable-track {
+      height: .5rem;
+      border: 1px solid #475569;
+      border-radius: 999px;
+      background: linear-gradient(to right, #0ea5e9, #334155);
+    }
+    #controls input[type="range"]::-webkit-slider-thumb {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: -.36rem;
+      border: 2px solid #e0f2fe;
+      border-radius: 50%;
+      background: #0ea5e9;
+      box-shadow: 0 0 0 3px #0ea5e933;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    #controls input[type="range"]::-moz-range-track {
+      height: .5rem;
+      border: 1px solid #475569;
+      border-radius: 999px;
+      background: #334155;
+    }
+    #controls input[type="range"]::-moz-range-progress {
+      height: .5rem;
+      border-radius: 999px;
+      background: #0ea5e9;
+    }
+    #controls input[type="range"]::-moz-range-thumb {
+      width: .9rem;
+      height: .9rem;
+      border: 2px solid #e0f2fe;
+      border-radius: 50%;
+      background: #0ea5e9;
+      box-shadow: 0 0 0 3px #0ea5e933;
+    }
+    #readout { max-width: 48%; white-space: normal; text-align: right; line-height: 1.35; }
+    #canvas-sector { line-height: 1.35; }
+    #diagnostic, #summary { position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center; overflow-y: auto; padding: 1rem; }
+    #diagnostic > div, #summary > div { width: 100%; max-width: 42rem; border: 1px solid #334155; border-radius: 1rem; background: #111827; padding: 1.5rem; box-shadow: 0 24px 70px #0009; }
+    #summary > div { max-height: calc(100vh - 2rem); overflow-y: auto; }
+    #summary-sectors { display: grid; grid-template-columns: 1fr; gap: .5rem; }
+    #summary-sectors > div { border: 1px solid #1e293b; border-radius: .7rem; background: #020617; padding: .8rem; }
+    .summary-sector-result { margin: 0; overflow-wrap: anywhere; font-size: .85rem; line-height: 1.5; }
+    #summary-sectors { grid-template-columns: 1fr; }
+    .summary-sector-result strong { color: #e2e8f0; }
+    #summary-stats > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; text-align: left; }
+    #summary-review { display: grid; gap: .65rem; max-height: 36vh; overflow-y: auto; margin-bottom: 1rem; padding-right: .25rem; }
+    .review-card { border: 1px solid #334155; border-radius: .7rem; background: #020617; padding: .8rem; }
+    .review-card p { margin: .35rem 0; color: #cbd5e1; font-size: .75rem; line-height: 1.5; }
+    .review-card button { margin-top: .5rem; border: 1px solid #334155; border-radius: .5rem; background: #0f172a; padding: .4rem .65rem; color: #7dd3fc; font-size: .75rem; font-weight: 700; }
+    #return-summary { display: none; width: 100%; margin-top: .75rem; border: 1px solid #334155; border-radius: .65rem; background: #0f172a; padding: .6rem; color: #7dd3fc; font-weight: 700; }
+    @media (min-width: 640px) {
+      main { padding: 1.25rem; }
+      #trial-feedback { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      main { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: stretch; }
+      main > section:first-child { grid-column: span 7; display: flex; flex-direction: column; gap: .75rem; }
+      main > section:last-child { grid-column: span 5; display: flex; flex-direction: column; justify-content: space-between; }
+      #canvas-wrap { flex: 1; min-height: 275px; }
+      #controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 639px) {
+      header > div { align-items: flex-start; }
+      header > div > div:last-child { width: 100%; }
+      header > div > div:last-child > div { flex: 1 1 auto; }
+      main { padding: .65rem; gap: .65rem; }
+      main > section { padding: .75rem; }
+      #canvas-wrap { height: 260px; }
+      #readout { max-width: 42%; font-size: .6rem; }
+      #canvas-wrap > div:nth-of-type(1) { flex-direction: column; width: 47%; max-width: 47%; }
+      #controls { grid-template-columns: minmax(0, 1fr); }
+      #sandbox-controls-panel > div:first-child { align-items: flex-start; }
+      #sandbox-title { max-width: 100%; line-height: 1.5; }
+      main > section:first-child > div:last-child { font-size: .68rem; }
+      #progress { margin-left: 0; }
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .modal-backdrop { background: rgb(2 6 23 / .9); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/95 px-3 py-2.5 backdrop-blur sm:px-5">
+    <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="mono flex h-10 w-10 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-500/15 font-bold text-sky-300">F=ma</div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight sm:text-base">UNIT 11: FORCE &amp; MOTION LAB</h1>
+          <p class="hidden text-[11px] text-slate-400 sm:block">S2 Integrated Science · Interactive Diagnostic</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900 px-2.5 py-1.5">
+          <span class="mono hidden text-[11px] uppercase text-slate-400 sm:inline">Integrity </span>
+          <span id="health" class="mono text-emerald-300" aria-label="5 of 5 integrity">♥♥♥♥♥</span>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 px-2.5 py-1.5">
+          <span class="mono text-[11px] text-slate-400">STREAK </span><span id="streak" class="mono font-bold text-amber-400">0</span>
+        </div>
+        <div class="rounded-xl border border-sky-500/30 bg-slate-900 px-3 py-1.5">
+          <span class="mono text-[11px] text-slate-400">SCORE </span><span id="score" class="mono font-extrabold text-sky-300">0000</span>
+        </div>
+        <button id="sound-button" class="rounded-xl border border-slate-800 bg-slate-900 px-2.5 py-1.5" type="button" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 p-3 sm:p-5 lg:grid-cols-12">
+    <section class="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 p-3 shadow-xl lg:col-span-7" aria-label="Physics sandbox">
+      <nav id="sector-tabs" class="flex gap-2 overflow-x-auto pb-1" aria-label="Physics sectors"></nav>
+      <div id="canvas-wrap" class="relative h-[260px] min-h-[220px] overflow-hidden rounded-xl border border-slate-800 bg-slate-950 sm:h-[320px]">
+        <canvas id="lab-canvas" aria-label="Animated physics sandbox"></canvas>
+        <div class="pointer-events-none absolute left-2 top-2 flex flex-wrap gap-2">
+          <span id="canvas-sector" class="mono rounded-lg border border-sky-500/40 bg-slate-950/90 px-2.5 py-1 text-[11px] text-sky-300"></span>
+        </div>
+        <span id="readout" class="mono pointer-events-none absolute right-2 top-2 rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-1 text-[11px] text-emerald-300"></span>
+      </div>
+      <section id="theory-only" hidden aria-label="Theory explanation">
+        <h2 id="theory-title">Concept check</h2>
+        <p id="theory-text"></p>
+        <div id="theory-note"></div>
+      </section>
+      <div id="sandbox-controls-panel" class="rounded-xl border border-sky-500/30 bg-slate-950/90 p-3">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <h2 id="sandbox-title" class="mono text-xs font-bold uppercase tracking-wider text-sky-300"></h2>
+          <div class="flex gap-2">
+            <button id="sandbox-reset" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700" type="button">↺ Reset</button>
+            <button id="sandbox-run" class="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400" type="button">▶ Run trial</button>
+          </div>
+        </div>
+        <div id="controls" class="grid grid-cols-1 items-center gap-3 sm:grid-cols-3"></div>
+        <div id="force-concept-check" class="hidden mt-3 rounded-lg border border-sky-500/30 bg-sky-950/30 p-3 text-xs leading-relaxed text-sky-100" hidden>
+          <strong class="mb-1 block uppercase tracking-wide text-sky-300">Concept check</strong>
+          Balanced forces do not necessarily stop a moving object. If an object is already moving, balanced forces keep its speed and direction unchanged. If it starts at rest, it stays at rest.
+        </div>
+        <div id="trial-feedback" class="mt-3" data-status="ready" aria-live="polite">
+          <div class="trial-card">
+            <h3>Trial result</h3><p id="trial-result"></p>
+          </div>
+          <div class="trial-card">
+            <h3>Conclusion</h3><p id="trial-conclusion"></p>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px] text-slate-400">
+        <span>Click to choose sectors and answers · <kbd class="rounded bg-slate-800 px-1.5 py-0.5">Space</kbd> submit/run</span>
+        <span id="progress" class="mono font-semibold text-emerald-300"></span>
+      </div>
+    </section>
+
+    <section class="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl lg:col-span-5" aria-label="Question and answers">
+      <div>
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <span id="challenge" class="mono rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-200"></span>
+          <span id="sector-progress" class="mono text-xs text-slate-400"></span>
+        </div>
+        <p id="question" class="mb-3 rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-sm leading-relaxed text-slate-100"></p>
+        <div id="options" class="flex flex-col gap-2"></div>
+      </div>
+      <div>
+        <div id="feedback" class="mt-3 hidden rounded-xl border p-3.5">
+          <h3 id="feedback-title" class="mb-1 text-sm font-bold uppercase"></h3>
+          <p id="feedback-text" class="text-xs leading-relaxed text-slate-200"></p>
+          <button id="deep-dive" class="mt-2 hidden text-xs text-rose-300 underline" type="button">View misconception explanation</button>
+          <button id="continue" class="mt-3 w-full rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-sky-400 sm:w-auto" type="button">Continue circuit <span class="mono text-xs">[SPACE]</span></button>
+        </div>
+        <div id="submit-row" class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+          <span class="text-xs text-slate-400">Choose an answer with the mouse</span>
+          <button id="submit" class="rounded-xl bg-slate-800 px-4 py-2 text-sm font-bold text-slate-500" type="button" disabled>Verify hypothesis <span class="mono text-[10px]">[SPACE]</span></button>
+        </div>
+        <button id="return-summary" type="button">← Return to results</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="diagnostic" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="diagnostic-title">
+    <div class="w-full max-w-xl rounded-2xl border-2 border-rose-500/70 bg-slate-900 p-5 shadow-2xl">
+      <h2 id="diagnostic-title" class="mb-4 text-lg font-extrabold">Physics diagnostic breakdown</h2>
+      <div class="mb-3 rounded-xl border border-rose-500/30 bg-rose-950/30 p-3">
+        <h3 class="mb-1 text-xs font-bold uppercase text-rose-300">Why that answer is tempting</h3>
+        <p id="misconception" class="text-sm leading-relaxed text-rose-100"></p>
+      </div>
+      <div class="mb-5 rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3">
+        <h3 class="mb-1 text-xs font-bold uppercase text-emerald-300">Scientific explanation</h3>
+        <p id="diagnostic-science" class="text-sm leading-relaxed text-emerald-50"></p>
+      </div>
+      <button id="close-diagnostic" class="w-full rounded-xl bg-rose-500 px-4 py-2.5 font-bold text-white hover:bg-rose-400 sm:w-auto" type="button">Acknowledge &amp; inspect lab [SPACE]</button>
+    </div>
+  </div>
+
+  <div id="summary" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4" role="dialog" aria-modal="true" aria-labelledby="summary-heading">
+    <div class="my-auto w-full max-w-2xl rounded-2xl border border-sky-500/50 bg-slate-900 p-5 shadow-2xl">
+      <div class="mb-5 text-center">
+        <p id="summary-badge" class="mb-2 inline-block rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-bold text-emerald-300"></p>
+        <h2 id="summary-heading" class="text-2xl font-extrabold"></h2>
+        <p class="mt-1 text-sm text-slate-400">Secondary 2 Integrated Science — Unit 11</p>
+      </div>
+      <div id="summary-stats" class="mb-5 grid grid-cols-1 gap-2">
+        <div class="rounded-xl border border-slate-800 bg-slate-950 p-3"><div class="text-[11px] uppercase text-slate-400">Score</div><div id="summary-score" class="mono text-xl font-bold text-sky-300"></div></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950 p-3"><div class="text-[11px] uppercase text-slate-400">Accuracy</div><div id="summary-accuracy" class="mono text-xl font-bold text-emerald-300"></div></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950 p-3"><div class="text-[11px] uppercase text-slate-400">Integrity</div><div id="summary-health" class="mono text-xl font-bold text-amber-300"></div></div>
+      </div>
+      <div id="summary-sectors" class="mb-5 grid gap-2 sm:grid-cols-2"></div>
+      <h3 class="mb-2 text-sm font-bold text-slate-200">Question review</h3>
+      <div id="summary-review"></div>
+      <div class="text-center"><button id="restart" class="rounded-xl bg-sky-500 px-6 py-3 font-extrabold text-slate-950 hover:bg-sky-400" type="button">↻ Reset apparatus &amp; run new trial</button></div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+    const sectors = [
+      { code: 'SEC-01', title: 'Frictional Forces', short: 'Friction', color: '#f59e0b', questions: [
+        { mode: 'theory', theoryTitle: 'Concept check · Walking and friction', theoryText: 'There is no sandbox for this question because walking depends on an interaction between a shoe and the ground, not a generic block.', theoryNote: 'When walking, the shoe pushes backward on the ground. Static friction from the ground acts on the shoe and helps prevent slipping. The equal-and-opposite forces act on different objects.', prompt: 'A student pushes the ground backward with their shoe to walk forward. Which way does the friction force from the ground act on the shoe?', options: ['Backward, because friction always opposes the person’s motion.', 'Forward, because the shoe pushes backward on the ground.', 'Upward, supporting the student’s weight.', 'No friction acts unless the shoe slips.'], answer: 1, why: 'It is easy to think friction always points opposite to the person’s motion. Instead, friction opposes slipping between the shoe and ground.', science: 'The shoe pushes backward on the ground. The ground pushes forward on the shoe with static friction. These equal and opposite forces act on different objects, so they do not cancel on the shoe.' },
+        { prompt: 'Two identical 2 kg blocks are pulled with the same force, one on smooth glass and one on sandpaper. Which block needs a greater force to start moving, and why?', options: ['The block on sandpaper, because the rough surface creates greater friction.', 'The block on smooth glass, because it has less grip.', 'Both need the same force because their masses are equal.', 'Neither needs a force because gravity pulls them forward.'], answer: 0, why: 'The identical blocks have the same mass, so it may seem that the same pull must move both equally.', science: 'Compare the blocks side by side with the same mass and pull. Sandpaper creates a greater friction force than smooth glass, so it takes a greater pull to start that block moving.' },
+        { prompt: 'A student says friction is always harmful. What would happen if there were almost no friction between a shoe and the floor?', options: ['The shoe could not grip the floor, making it hard to walk safely.', 'The student would become weightless.', 'The shoe would provide its own forward force.', 'The student would move forward faster without pushing.'], answer: 0, why: 'Friction can cause wear and heat, so it may seem purely harmful.', science: 'Walking requires grip. When friction is very low, the shoe slips instead of pushing the student forward.' },
+        { prompt: 'A 2 kg block is at rest in space. A 5 N pull acts to the right, and a push acts to the left. What pushing force keeps the block at rest?', options: ['5 N; below 5 N the pull moves it right, and above 5 N the push moves it left.', '0 N; the pull and push directions do not matter in space.', 'More than 5 N; only a stronger push keeps it still.', 'Any push less than 5 N; the forces are balanced.'], answer: 0, why: 'It can seem that a block in space stays still regardless of the forces applied to it.', science: 'The block starts at rest. A 5 N push balances the 5 N pull, so it remains at rest. Below 5 N, the pull is greater and the block moves right; above 5 N, the push is greater and it moves left.' }
+      ]},
+      { code: 'SEC-02', title: 'Gravitational Forces', short: 'Gravity', color: '#38bdf8', questions: [
+        { prompt: 'In an evacuated tube on Earth, a heavy iron ball and a light feather are released together. What happens?', options: ['The iron ball lands first because gravity pulls heavier objects faster.', 'They land together because there is no air resistance.', 'The feather floats because there is no air to push it down.', 'Both float weightlessly.'], answer: 1, why: 'In everyday air, drag slows a feather, which can make mass seem to determine the fall rate.', science: 'Removing air removes air resistance, not gravity. In a vacuum, both objects fall together.' },
+        { mode: 'theory', theoryTitle: 'Concept check · Mass and weight', theoryText: 'There is no simulation for this conceptual comparison. Mass describes the amount of matter in an object; weight is the gravitational force acting on it.', theoryNote: 'Use W = m × g to relate weight, mass, and gravitational field strength. The object’s mass does not depend on location, while its weight changes when the local gravitational field changes.', prompt: 'A 12 kg rock is carried from Earth to the Moon. What happens to its mass and weight?', options: ['Both decrease to one-sixth.', 'Mass stays 12 kg; weight decreases to about one-sixth.', 'Weight stays the same; mass becomes 2 kg.', 'Both become zero.'], answer: 1, why: 'Everyday speech often uses kilograms for “weight,” blending mass and weight.', science: 'Mass is the amount of matter and does not depend on location. Weight is gravitational force, so it depends on the local value of g.' },
+        { prompt: 'A ball and a feather are dropped from the same height in a vacuum on Earth and on the Moon. Compare the timers: where do they reach the ground first, and do the ball and feather times differ in either place?', options: ['On Earth; the ball and feather land together in each place.', 'On the Moon; the feather falls faster than the ball there.', 'At the same time on Earth and the Moon because there is no air.', 'The ball lands first in both places because it is heavier.'], answer: 0, why: 'In everyday air, a feather falls slowly, which can make it seem that the heavier ball must always fall faster.', science: 'In a vacuum, the ball and feather fall together in each place. The Earth timer is shorter because Earth’s gravitational field is stronger than the Moon’s.' }
+      ]},
+      { code: 'SEC-03', title: 'Balanced vs. Unbalanced Forces', short: 'Balanced forces', color: '#10b981', questions: [
+        { prompt: 'A space probe moves at 15 m/s with its thrusters off and net force zero. What happens?', options: ['It immediately stops.', 'It continues in a straight line at 15 m/s.', 'Its stored force runs out and it slows down.', 'It changes speed when the thrusters turn off.'], answer: 1, why: 'On Earth, friction makes it seem as though continuous force is needed to keep moving.', science: 'With zero net force, the probe continues at the same speed and direction unless another force acts on it.' },
+        { prompt: 'A cart starts at rest. A motor pushes it forward with 40 N while resistance totals 40 N backward. What happens?', options: ['It starts moving because there is a forward force.', 'It stays at rest because the forces are balanced.', 'It moves backward because resistance acts on it.', 'It speeds up and then stops.'], answer: 1, why: 'A forward force can seem like it must move the cart, even when an equal force opposes it.', science: 'The forward and backward forces are equal, so they balance. Since the cart starts at rest, it stays at rest.' },
+        { prompt: 'A cyclist has a 65 N forward force and 25 N backward resistance. What is the resultant force?', options: ['40 N forward.', '90 N forward.', '40 N backward.', 'The forces are balanced.'], answer: 0, why: 'Opposing forces are sometimes added rather than compared.', science: 'Subtract the smaller opposing force from the larger one: the resultant is 40 N forward.' }
+      ]},
+      { code: 'SEC-04', title: 'Action and Reaction Pairs', short: 'Action-reaction', color: '#f43f5e', questions: [
+        { prompt: 'Student A pushes Student B to the right with 80 N. Why do the action and reaction forces not cancel?', options: ['A pushes harder than B pushes back.', 'They act on different objects.', 'The reaction only appears after motion starts.', 'Gravity cancels the reaction.'], answer: 1, why: 'Equal and opposite forces sound like they should cancel, but cancellation requires forces on the same object.', science: 'The push on B and the reaction push on A act on different objects, so they do not cancel each other.' },
+        { prompt: 'Two students of equal mass push away from each other on low-friction skateboards. How do their pushes compare?', options: ['The first student pushes harder.', 'They push with equal forces in opposite directions.', 'Only the student who moves first pushes.', 'The forces cancel because they move apart.'], answer: 1, why: 'The students move apart in opposite directions, which can make it seem as though the forces differ.', science: 'The students push on each other with equal forces in opposite directions. Each force acts on a different student.' }
+      ]},
+      { code: 'SEC-05', title: 'Speed & Distance-Time Graphs', short: 'Speed & d-t', color: '#2dd4bf', questions: [
+        { prompt: 'The sandbox rover’s distance-time graph is flat from 3 s to 5 s at 30 m. What is the rover doing?', options: ['Moving at 30 m/s.', 'Stopped at the 30 m mark.', 'Rolling at constant speed.', 'Moving faster each second.'], answer: 1, why: 'A flat segment can be confused with constant speed on a speed-time graph.', science: 'The distance is unchanged while time passes, so the rover is stationary during the rest stop.' },
+        { prompt: 'The sandbox rover travels 30 m in 3 s, rests for 2 s, and then travels 20 m in 5 s. What is its average speed for the whole journey?', options: ['7.0 m/s.', '5.0 m/s.', '6.25 m/s.', '50 m/s.'], answer: 1, why: 'It is easy to omit the stationary interval when calculating total journey time.', science: 'Average speed is total distance divided by total time. The rover travels 50 m in 10 s, including the 2 s rest, so its average speed is 5.0 m/s.' },
+        { prompt: 'The sandbox rover covers 30 m in 3 s on Leg 1, then 20 m in 5 s on Leg 2. Which leg has the steeper distance-time graph and higher speed?', options: ['Leg 1: 10 m/s, so its line is steeper.', 'Leg 2: 4 m/s, so its line is steeper.', 'Both have the same speed.', 'Neither line slopes upward.'], answer: 0, why: 'It is easy to compare the distances without dividing by the time for each leg.', science: 'Leg 1 speed is 30 ÷ 3 = 10 m/s; Leg 2 speed is 20 ÷ 5 = 4 m/s. The faster leg has the steeper slope.' }
+      ]}
+    ];
+
+    const allQuestions = [];
+    sectors.forEach(function (sector, sectorId) {
+      sector.questions.forEach(function (question, sectorIndex) {
+        allQuestions.push(Object.assign({}, question, {
+          sectorId: sectorId,
+          sectorIndex: sectorIndex
+        }));
+      });
+    });
+
+    function shuffleQuestionOptions() {
+      allQuestions.forEach(function (question) {
+        const order = question.options.map(function (_, index) { return index; });
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+        question.displayOrder = order;
+        question.displayAnswer = order.indexOf(question.answer);
+      });
+    }
+
+    const trialGuides = [
+      {
+        checks: [
+          { key: 'shoeLoad', expected: 200, label: 'the foot pressing on the floor' },
+          { key: 'shoePush', describe: function (sandbox) {
+            return '≤' + ({ ice: .05, wood: .60, sandpaper: .80 }[sandbox.surface] * sandbox.shoeLoad).toFixed(0) + ' N so the shoe does not slip';
+          }, test: function (value, sandbox) {
+            return value <= ({ ice: .05, wood: .60, sandpaper: .80 }[sandbox.surface] * sandbox.shoeLoad);
+          }, label: 'a push within the surface grip limit' }
+        ],
+        reason: 'Any floor can be used to explore walking friction. The shoe must not slip in this question; reduce the push or choose a grippier surface if it does.',
+        answerVariable: function (s) {
+          const grip = ({ ice: .05, wood: .60, sandpaper: .80 }[s.surface] * s.shoeLoad);
+          const friction = Math.min(s.shoePush, grip);
+          return s.shoePush > grip
+            ? 'The shoe slips; friction is limited to about ' + Math.round(friction) + ' N.'
+            : 'Static friction on the shoe acts forward, about ' + Math.round(friction) + ' N.';
+        }
+      },
+      {
+        checks: [
+          { key: 'frictionMass', expected: 2, label: 'identical 2 kg blocks' }
+        ],
+        reason: 'The two 2 kg blocks use the same pull and start from rest; only the surface changes. Adjust the shared pull to see when each block starts moving.',
+        answerVariable: function (s) {
+          const glassFriction = .05 * s.frictionMass * 9.8;
+          const sandpaperFriction = .70 * s.frictionMass * 9.8;
+          const result = function (friction) {
+            return s.pull > friction ? 'starts moving' : 'stays at rest';
+          };
+          return 'With the same ' + s.pull + ' N pull, smooth glass friction is about ' +
+            glassFriction.toFixed(1) + ' N (' + result(glassFriction) +
+            '); sandpaper friction is about ' + sandpaperFriction.toFixed(1) +
+            ' N (' + result(sandpaperFriction) + ').';
+        }
+      },
+      {
+        checks: [
+          { key: 'surface', expected: 'ice', label: 'a very low-friction surface' },
+          { key: 'shoePush', describe: function (s) {
+            return 'greater than ' + ({ ice: .05, wood: .60, sandpaper: .80 }[s.surface] * s.shoeLoad).toFixed(0) + ' N grip limit';
+          }, test: function (value, s) {
+            return value > ({ ice: .05, wood: .60, sandpaper: .80 }[s.surface] * s.shoeLoad);
+          }, label: 'a push stronger than the available grip' }
+        ],
+        reason: 'To model the claim about almost zero friction, the trial must make grip too weak to prevent slipping. A high-grip surface would not demonstrate that problem.',
+        answerVariable: function (s) {
+          const grip = { ice: .05, wood: .60, sandpaper: .80 }[s.surface] * s.shoeLoad;
+          return s.shoePush > grip ? 'The shoe slips; walking push-off is unreliable.' : 'The shoe grips; this trial does not demonstrate near-zero-friction difficulty.';
+        }
+      },
+      {
+        checks: [
+          { key: 'surface', expected: 'space', label: 'space with zero friction' },
+          { key: 'frictionMass', expected: 2, label: 'the 2 kg block' },
+          { key: 'pull', expected: 5, label: 'a 5 N pull to the right' },
+          { key: 'pushForce', expected: 5, label: 'a 5 N push to the left' }
+        ],
+        reason: 'The block starts at rest with a 5 N pull to the right. Set the opposing push to 5 N to balance it; compare lower and higher pushes to see which direction wins.',
+        answerVariable: function (s) {
+          return s.pushForce === s.pull
+            ? 'The 5 N pull and 5 N push balance; the block stays at rest.'
+            : s.pushForce < s.pull
+              ? 'The 5 N pull is greater than the ' + s.pushForce + ' N push; the block moves in the pull’s direction.'
+              : 'The ' + s.pushForce + ' N push is greater than the 5 N pull; the block moves in the push’s direction.';
+        }
+      },
+      {
+        checks: [
+          { key: 'body', expected: 'Earth', label: 'Earth gravity' }
+        ],
+        reason: 'The question specifies a vacuum tube on Earth. Keep the environment on Earth to match the question.',
+        answerVariable: function (s) {
+          return 'In a vacuum, the iron ball and feather fall together on Earth.';
+        }
+      },
+      {
+        checks: [
+          { key: 'body', test: function (value) { return value === 'Earth' || value === 'Moon'; }, describe: function () { return 'Earth or Moon for the comparison'; }, label: 'Earth or Moon' },
+          { key: 'gravityMass', expected: 12, label: 'the 12 kg rock' }
+        ],
+        reason: 'Earth and Moon are both valid settings for this comparison. Keep the rock at 12 kg; mass stays the same while weight changes with gravity.',
+        answerVariable: function (s) {
+          return 'Mass is unchanged. Weight depends on the local gravitational field; use W = m × g to compare locations.';
+        }
+      },
+      {
+        checks: [],
+        reason: 'The same ball-and-feather pair starts from the same height in both vacuum tests. Only the gravitational field changes between Earth and the Moon.',
+        answerVariable: function () {
+          return 'The ball and feather land together in each vacuum test. Earth’s timer is shorter (about 1.43 s) than the Moon’s (about 3.54 s).';
+        }
+      },
+      {
+        checks: [],
+        reason: 'The question specifies thrusters switched off, so there are no horizontal forces to vary. The probe is already moving at 15 m/s.',
+        answerVariable: function (s) {
+          return 'Net force = 0 N; the probe continues at 15 m/s in a straight line.';
+        }
+      },
+      {
+        checks: [
+          { key: 'left', expected: 40, label: '40 N backward resistance' },
+          { key: 'right', expected: 40, label: '40 N forward motor force' }
+        ],
+        reason: 'Both forces must have equal magnitude and opposite directions. Since the cart starts at rest, the balanced forces keep it at rest.',
+        answerVariable: function (s) {
+          return s.right === s.left
+            ? 'The forces balance, so the cart remains at rest.'
+            : 'The forces do not balance; the cart’s motion changes toward the greater force.';
+        }
+      },
+      {
+        checks: [
+          { key: 'left', expected: 25, label: '25 N backward resistance' },
+          { key: 'right', expected: 65, label: '65 N forward force' }
+        ],
+        reason: 'Use the stated forces to find the resultant force. Subtract the smaller opposing force from the larger force.',
+        answerVariable: function (s) {
+          return 'Resultant force = ' + Math.abs(s.right - s.left) + ' N ' +
+            (s.right >= s.left ? 'forward' : 'backward') + '.';
+        }
+      },
+      {
+        checks: [
+          { key: 'massA', expected: 50, label: 'Student A at 50 kg' },
+            { key: 'massB', expected: 50, label: 'Student B at 50 kg' },
+          { key: 'push', expected: 80, label: 'an 80 N push' }
+        ],
+        reason: 'The intended example uses equal masses and an 80 N push. The action and reaction forces are equal and act on different students.',
+        answerVariable: function (s) {
+          return 'Each student experiences equal and opposite ' + s.push + ' N forces.';
+        }
+      },
+      {
+        checks: [
+          { key: 'massA', expected: 50, label: 'both students at 50 kg' },
+          { key: 'massB', expected: 50, label: 'both students at 50 kg' },
+          { key: 'push', expected: 80, label: 'an 80 N push' }
+        ],
+        reason: 'Keep both students at the stated equal mass and use the same push force. Each student exerts the same size force on the other.',
+        answerVariable: function (s) {
+          return 'The students exert equal and opposite ' + s.push + ' N forces on each other.';
+        }
+      },
+      {
+        checks: [
+          { key: 'leg1', expected: 30, label: '30 m on Leg 1' },
+          { key: 'leg1Time', expected: 3, label: '3 s travel time' },
+          { key: 'rest', expected: 2, label: 'the 2 s rest' },
+          { key: 'leg2', expected: 20, label: '20 m on Leg 2' },
+          { key: 'leg2Time', expected: 5, label: '5 s travel time' }
+        ],
+        reason: 'The flat section is the specified 2-second stop after traveling 30 m. Changing its duration or the first leg changes the graph interval.',
+        answerVariable: function (s) {
+          return s.rest + ' s stopped at ' + s.leg1 + ' m; speed during the stop = 0 m/s.';
+        }
+      },
+      {
+        checks: [
+          { key: 'leg1', expected: 30, label: '30 m on Leg 1' },
+          { key: 'leg1Time', expected: 3, label: '3 s on Leg 1' },
+          { key: 'rest', expected: 2, label: 'the 2 s rest' },
+          { key: 'leg2', expected: 20, label: '20 m on Leg 2' },
+          { key: 'leg2Time', expected: 5, label: '5 s on Leg 2' }
+        ],
+        reason: 'The expected average speed includes both travel legs and the 2-second rest. Changing any leg changes the journey being calculated.',
+        answerVariable: function (s) {
+          return 'Average speed = ' + (s.leg1 + s.leg2) + ' m ÷ ' +
+            (s.leg1Time + s.rest + s.leg2Time) + ' s = ' +
+            ((s.leg1 + s.leg2) / (s.leg1Time + s.rest + s.leg2Time)).toFixed(1) + ' m/s.';
+        }
+      },
+      {
+        checks: [
+          { key: 'leg1', expected: 30, label: '30 m on Leg 1' },
+          { key: 'leg1Time', expected: 3, label: '3 s on Leg 1' },
+          { key: 'leg2', expected: 20, label: '20 m on Leg 2' },
+          { key: 'leg2Time', expected: 5, label: '5 s on Leg 2' }
+        ],
+        reason: 'The question compares these two leg speeds. Changing a distance or time changes the slopes being compared.',
+        answerVariable: function (s) {
+          const first = s.leg1 / s.leg1Time;
+          const second = s.leg2 / s.leg2Time;
+          return 'Leg 1 = ' + first.toFixed(1) + ' m/s; Leg 2 = ' +
+            second.toFixed(1) + ' m/s. ' + (first >= second ? 'Leg 1 is steeper.' : 'Leg 2 is steeper.');
+        }
+      }
+    ];
+
+    allQuestions.forEach(function (question, index) {
+      question.trialGuide = trialGuides[index];
+    });
+
+    function makeSandbox() {
+      return {
+        surface: 'wood', pull: 14, pushForce: 5, frictionMass: 2,
+        blockMoving: false, blockV: 0, blockX: 0, blockTrial: false,
+        comparisonTrial: false, glassBlockMoving: false, glassBlockV: 0, glassBlockX: 0,
+        sandpaperBlockMoving: false, sandpaperBlockV: 0, sandpaperBlockX: 0,
+        shoePush: 60, shoeLoad: 200, shoeSlip: 0,
+        body: 'Earth', gravityMass: 12, falling: false,
+        gravityComparisonTrial: false, earthDropTime: 0, moonDropTime: 0,
+        left: 25, right: 25, forceTrial: false, velocity: 0, goalSpeed: 0,
+        massA: 50, massB: 50, push: 80, pushed: false, pushElapsed: 0,
+        leg1: 30, leg1Time: 3, rest: 2, leg2: 20, leg2Time: 5, time: 0, playing: true
+      };
+    }
+
+    function setChildren(parent, children) {
+      while (parent.firstChild) parent.removeChild(parent.firstChild);
+      children.forEach(function (child) { parent.appendChild(child); });
+    }
+
+    function makeResults() {
+      var results = [];
+      for (var i = 0; i < allQuestions.length; i++) results.push(null);
+      return results;
+    }
+
+    function makeSelections() {
+      return allQuestions.map(function () { return null; });
+    }
+
+    const state = {
+      index: 0, selected: null, answered: false, score: 0, streak: 0,
+      health: 5, results: makeResults(), selections: makeSelections(),
+      reviewingSummary: false, summaryDepleted: false,
+      sandbox: makeSandbox(), trialReference: null, sound: true, simTime: 0
+    };
+    const $ = (id) => document.getElementById(id);
+    const canvas = $('lab-canvas');
+    const ctx = canvas.getContext('2d');
+    let lastFrame = 0;
+    let audioContext = null;
+    let lastIncorrect = null;
+
+    function tone(frequency, duration = 0.08) {
+      if (!state.sound) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioContext) audioContext = new AudioContextClass();
+        if (audioContext.state === 'suspended') audioContext.resume();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.06, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration);
+      } catch (error) {
+        console.warn('Audio could not be played.', error);
+      }
+    }
+
+    function currentQuestion() { return allQuestions[state.index]; }
+
+    function initialForceSpeed(question) {
+      if (question.sectorIndex === 0) return 15;
+      return 0;
+    }
+
+    function sectorQuestionIndices(sectorId) {
+      return allQuestions.map((q, i) => q.sectorId === sectorId ? i : -1).filter((i) => i >= 0);
+    }
+
+    function renderHud() {
+      $('score').textContent = ('0000' + state.score).slice(-4);
+      $('streak').textContent = String(state.streak);
+      $('health').textContent = '♥'.repeat(state.health) + '×'.repeat(5 - state.health);
+      $('health').setAttribute('aria-label', `${state.health} of 5 integrity`);
+      $('progress').textContent = `Answered: ${state.results.filter(Boolean).length} / ${allQuestions.length}`;
+      setChildren($('sector-tabs'), sectors.map((sector, id) => {
+        const button = document.createElement('button');
+        const complete = sectorQuestionIndices(id).every((i) => state.results[i] === 'correct');
+        button.type = 'button';
+        button.textContent = `${complete ? '✓ ' : ''}${sector.short}`;
+        button.className = `shrink-0 rounded-lg border px-3 py-1.5 font-mono text-[11px] font-bold ${
+          currentQuestion().sectorId === id ? 'border-sky-400 bg-sky-500/20 text-white' :
+          complete ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300' :
+          'border-slate-800 bg-slate-950/70 text-slate-400 hover:text-white'
+        }`;
+        button.addEventListener('click', () => jumpToSector(id));
+        return button;
+      }));
+    }
+
+    function renderQuestion() {
+      const q = currentQuestion();
+      const sector = sectors[q.sectorId];
+      const theoryOnly = q.mode === 'theory';
+      $('return-summary').style.display = state.reviewingSummary ? 'block' : 'none';
+      $('canvas-wrap').hidden = theoryOnly;
+      $('sandbox-controls-panel').hidden = theoryOnly;
+      $('theory-only').hidden = !theoryOnly;
+      if (!theoryOnly) resizeCanvas();
+      if (theoryOnly) {
+        $('theory-title').textContent = q.theoryTitle;
+        $('theory-text').textContent = q.theoryText;
+        $('theory-note').textContent = q.theoryNote;
+      }
+      $('canvas-sector').textContent = `${sector.code} // ${sector.title.toUpperCase()}`;
+      $('sandbox-title').textContent = `Variable sandbox // ${sector.title}`;
+      $('challenge').textContent = `CHALLENGE ${state.index + 1} OF ${allQuestions.length}`;
+      $('sector-progress').textContent = `${sector.short}: ${q.sectorIndex + 1} / ${sector.questions.length}`;
+      $('question').textContent = q.prompt;
+      setChildren($('options'), q.displayOrder.map((optionIndex, i) => {
+        const text = q.options[optionIndex];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.disabled = state.answered || state.reviewingSummary;
+        button.className = `flex w-full items-start gap-3 rounded-xl border p-3 text-left text-xs leading-relaxed transition sm:text-sm ${
+          state.answered && i === q.displayAnswer ? 'border-emerald-400 bg-emerald-950/50 text-emerald-100' :
+          state.answered && i === state.selected ? 'border-rose-500 bg-rose-950/50 text-rose-100' :
+          state.selected === i ? 'border-sky-400 bg-sky-500/20 text-white' :
+          'border-slate-800 bg-slate-950/80 text-slate-300 hover:border-slate-600'
+        }`;
+        const badge = document.createElement('span');
+        badge.className = 'mono flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-800 font-bold';
+        badge.textContent = 'ABCD'[i];
+        const label = document.createElement('span');
+        label.textContent = text;
+        button.appendChild(badge);
+        button.appendChild(label);
+        button.addEventListener('click', () => {
+          if (state.reviewingSummary) return;
+          state.selected = i; tone(520); renderQuestion();
+        });
+        return button;
+      }));
+      $('submit-row').classList.toggle('hidden', state.answered);
+      $('feedback').classList.toggle('hidden', !state.answered);
+      $('submit').disabled = state.selected === null;
+      $('submit').className = state.selected === null
+        ? 'rounded-xl bg-slate-800 px-4 py-2 text-sm font-bold text-slate-500'
+        : 'rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-sky-400';
+      if (state.answered) {
+        const correct = state.reviewingSummary
+          ? state.results[state.index] === 'correct'
+          : state.selected === q.displayAnswer;
+        $('feedback').className = `mt-3 rounded-xl border p-3.5 ${correct ? 'border-emerald-500/50 bg-emerald-950/35' : 'border-rose-500/50 bg-rose-950/35'}`;
+        $('feedback-title').className = `mb-1 text-sm font-bold uppercase ${correct ? 'text-emerald-300' : 'text-rose-300'}`;
+        if (state.reviewingSummary) {
+          const chosen = state.selections[state.index];
+          $('feedback-title').textContent = state.results[state.index] === null
+            ? 'Not answered'
+            : correct ? 'Your answer was correct' : 'Your answer was incorrect';
+          $('feedback-text').textContent = (chosen === null
+            ? 'Correct answer: ' + q.options[q.displayOrder[q.displayAnswer]] + ' '
+            : 'Your answer: ' + q.options[q.displayOrder[chosen]] + ' · Correct answer: ' +
+              q.options[q.displayOrder[q.displayAnswer]] + ' ') + q.science;
+        } else {
+          $('feedback-title').textContent = correct ? 'Scientifically verified!' : 'Misconception detected';
+          $('feedback-text').textContent = q.science;
+        }
+        $('deep-dive').classList.toggle('hidden', correct || state.reviewingSummary);
+      }
+      renderHud();
+      renderControls();
+    }
+
+    function control(label, key, min, max, step = 1, unit = '') {
+      const wrap = document.createElement('label');
+      wrap.className = 'flex flex-col gap-1 text-[11px] text-slate-400';
+      const top = document.createElement('span');
+      top.className = 'mono flex justify-between gap-2';
+      const name = document.createElement('span');
+      name.textContent = label;
+      const value = document.createElement('span');
+      value.className = 'font-bold text-sky-300';
+      value.textContent = `${state.sandbox[key]}${unit}`;
+      top.appendChild(name);
+      top.appendChild(value);
+      const input = document.createElement('input');
+      input.type = 'range'; input.min = String(min); input.max = String(max); input.step = String(step);
+      input.value = String(state.sandbox[key]); input.className = 'w-full accent-sky-400';
+      input.addEventListener('input', () => {
+        state.sandbox[key] = Number(input.value);
+        value.textContent = `${state.sandbox[key]}${unit}`;
+        if (currentQuestion().sectorId === 2 && (key === 'left' || key === 'right')) {
+          const startSpeed = initialForceSpeed(currentQuestion());
+          Object.assign(state.sandbox, {
+            forceTrial: false,
+            velocity: startSpeed,
+            goalSpeed: startSpeed,
+            cartX: 0
+          });
+        }
+        if (currentQuestion().sectorId === 0 && currentQuestion().sectorIndex === 3 && key === 'pushForce') {
+          Object.assign(state.sandbox, {
+            blockTrial: false,
+            blockMoving: false,
+            blockV: 0,
+            blockX: 0
+          });
+        }
+        renderTrialFeedback(false);
+      });
+      wrap.appendChild(top);
+      wrap.appendChild(input);
+      return wrap;
+    }
+
+    function choice(label, key, choices) {
+      const wrap = document.createElement('label');
+      wrap.className = 'flex flex-col gap-1 text-[11px] text-slate-400';
+      const title = document.createElement('span');
+      title.className = 'mono'; title.textContent = label;
+      const select = document.createElement('select');
+      select.className = 'rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-xs text-slate-200';
+      choices.forEach(([value, text]) => {
+        const option = document.createElement('option');
+        option.value = value; option.textContent = text; option.selected = state.sandbox[key] === value;
+        select.appendChild(option);
+      });
+      select.addEventListener('change', () => {
+        state.sandbox[key] = select.value;
+        renderTrialFeedback(false);
+      });
+      wrap.appendChild(title);
+      wrap.appendChild(select);
+      return wrap;
+    }
+
+    function renderControls() {
+      const question = currentQuestion();
+      const id = question.sectorId;
+      const localIndex = question.sectorIndex;
+      const controls = $('controls');
+      controls.className = 'grid grid-cols-1 items-center gap-3 sm:grid-cols-3';
+      while (controls.firstChild) controls.removeChild(controls.firstChild);
+      $('force-concept-check').hidden = !(id === 2 && (localIndex === 1 || localIndex === 2));
+      $('force-concept-check').classList.toggle('hidden', $('force-concept-check').hidden);
+      if (question.mode === 'theory') {
+        renderTrialFeedback(false);
+        return;
+      } else if (id === 0 && localIndex === 1) {
+        controls.appendChild(control('Same applied pull on both blocks', 'pull', 0, 30, 1, ' N'));
+      } else if (id === 0 && localIndex === 2) {
+        controls.appendChild(choice('Floor surface', 'surface', [['ice','Very low friction'],['wood','Wood floor'],['sandpaper','High grip']]));
+        controls.appendChild(control('Attempted shoe push', 'shoePush', 10, 120, 5, ' N'));
+      } else if (id === 0 && localIndex === 3) {
+        controls.appendChild(control('Pushing force (left)', 'pushForce', 0, 10, 1, ' N'));
+      } else if (id === 2 && (localIndex === 1 || localIndex === 2)) {
+        controls.appendChild(control('Backward force', 'left', 0, 100, 5, ' N'));
+        controls.appendChild(control('Forward force', 'right', 0, 100, 5, ' N'));
+      }
+
+      if (!controls.children.length) {
+        const note = document.createElement('p');
+        note.className = 'text-xs text-slate-400';
+        note.textContent = 'This question uses fixed values. Run the trial to observe the stated setup.';
+        controls.appendChild(note);
+      }
+      $('sandbox-run').textContent = id === 0 && localIndex === 1 ? '▶ Apply pull'
+        : id === 0 && localIndex === 3 ? '▶ Compare forces'
+        : id === 0 ? '▶ Test shoe grip'
+        : id === 1 ? '▼ Drop test'
+        : id === 2 ? '▶ Apply forces'
+        : id === 3 ? '💥 Push off'
+        : '▶ Replay journey';
+      renderTrialFeedback(false);
+    }
+
+    function renderTrialFeedback(trialWasRun) {
+      const guide = currentQuestion().trialGuide;
+      const variables = state.sandbox;
+      const offTrack = guide.checks.filter(function (check) {
+        const actual = variables[check.key];
+        if (check.test) return !check.test(actual, variables);
+        return actual !== check.expected;
+      });
+      const referenceAnswer = guide.answerVariable(state.trialReference);
+      const currentAnswer = guide.answerVariable(variables);
+      const panel = $('trial-feedback');
+
+      if (offTrack.length) {
+        panel.dataset.status = 'off-track';
+        const differences = offTrack.map(function (check) {
+          const actual = variables[check.key];
+          const expected = check.describe
+            ? check.describe(variables)
+            : check.expected === undefined ? check.label : String(check.expected);
+          return check.label + ' (expected ' + expected + ', currently ' + actual + ')';
+        });
+        $('trial-result').textContent = trialWasRun
+          ? 'Your settings produce: ' + currentAnswer
+          : 'Run the trial to see the result from these settings.';
+        $('trial-conclusion').textContent = guide.reason + ' Reference setup: ' + differences.join('; ') +
+          '. Reference result: ' + referenceAnswer;
+      } else {
+        panel.dataset.status = 'matched';
+        $('trial-result').textContent = trialWasRun
+          ? currentAnswer
+          : 'Run the trial to observe the result. Expected: ' + referenceAnswer;
+        $('trial-conclusion').textContent = guide.reason;
+      }
+    }
+
+    function jumpToSector(id) {
+      const target = allQuestions.findIndex((q, i) => q.sectorId === id && state.results[i] === null);
+      if (target < 0) return;
+      tone(390);
+      loadQuestion(target);
+    }
+
+    function loadQuestion(index) {
+      state.index = index;
+      state.selected = state.reviewingSummary ? state.selections[index] : null;
+      state.answered = state.reviewingSummary;
+      const q = currentQuestion();
+      const s = state.sandbox;
+      if (q.sectorId === 0) Object.assign(s, {
+        blockMoving: false, blockV: 0, blockX: 0, blockTrial: false,
+        comparisonTrial: false,
+        glassBlockMoving: false, glassBlockV: 0, glassBlockX: 0,
+        sandpaperBlockMoving: false, sandpaperBlockV: 0, sandpaperBlockX: 0
+      });
+      if (q.sectorId === 0 && q.sectorIndex === 1) Object.assign(s, { pull: 8, frictionMass: 2 });
+      if (q.sectorId === 0 && q.sectorIndex === 3) Object.assign(s, {
+        surface: 'space', pull: 5, pushForce: 5, frictionMass: 2
+      });
+      if (q.sectorId === 0 && (q.sectorIndex === 0 || q.sectorIndex === 2)) Object.assign(s, {
+        surface: q.sectorIndex === 2 ? 'ice' : 'wood',
+        shoePush: 60,
+        shoeLoad: 200,
+        shoeSlip: 0,
+        shoeTrial: false
+      });
+      if (q.sectorId === 1) Object.assign(s, {
+        body: 'Earth', gravityMass: 12, falling: false,
+        gravityComparisonTrial: false, earthDropTime: 0, moonDropTime: 0
+      });
+      if (q.sectorId === 2) Object.assign(s, {
+        left: q.sectorIndex === 0 ? 0 : q.sectorIndex === 2 ? 25 : 40,
+        right: q.sectorIndex === 0 ? 0 : q.sectorIndex === 2 ? 65 : 40,
+        forceTrial: false, velocity: initialForceSpeed(q), goalSpeed: initialForceSpeed(q), cartX: 0
+      });
+      if (q.sectorId === 3) Object.assign(s, {
+        massA: 50,
+        massB: 50,
+        push: 80, pushed: false, pushElapsed: 0
+      });
+      if (q.sectorId === 4) Object.assign(s, { leg1: 30, leg1Time: 3, rest: 2, leg2: 20, leg2Time: 5, time: 0, playing: true });
+      if (q.sectorId === 1 && q.sectorIndex === 1) s.body = 'Moon';
+      state.trialReference = Object.assign({}, s);
+      renderQuestion();
+    }
+
+    function submitAnswer() {
+      if (state.answered || state.selected === null || state.results[state.index] !== null) return;
+      const q = currentQuestion();
+      state.answered = true;
+      state.selections[state.index] = state.selected;
+      if (state.selected === q.displayAnswer) {
+        state.streak++;
+        state.score += 100 + Math.min(state.streak * 25, 100);
+        state.results[state.index] = 'correct';
+        tone(660, 0.15);
+      } else {
+        state.streak = 0;
+        state.health = Math.max(0, state.health - 1);
+        state.results[state.index] = 'wrong';
+        lastIncorrect = q;
+        $('misconception').textContent = q.why;
+        $('diagnostic-science').textContent = q.science;
+        $('diagnostic').classList.remove('hidden');
+        $('diagnostic').classList.add('flex');
+        tone(180, 0.2);
+      }
+      renderQuestion();
+      if (state.health === 0) setTimeout(() => { closeDiagnostic(); showSummary(true); }, 500);
+    }
+
+    function closeDiagnostic() {
+      $('diagnostic').classList.add('hidden');
+      $('diagnostic').classList.remove('flex');
+    }
+
+    function nextQuestion() {
+      if (state.reviewingSummary) {
+        showSummary(state.summaryDepleted);
+        return;
+      }
+      const next = state.results.findIndex((result, i) => result === null && i > state.index);
+      const any = state.results.findIndex((result) => result === null);
+      if (next >= 0) loadQuestion(next);
+      else if (any >= 0) loadQuestion(any);
+      else showSummary(false);
+    }
+
+    function showSummary(depleted) {
+      state.reviewingSummary = false;
+      state.summaryDepleted = depleted;
+      const attempted = state.results.filter(Boolean).length;
+      const correct = state.results.filter((r) => r === 'correct').length;
+      $('summary-badge').textContent = depleted ? 'SHIELD DEPLETED // LAB PAUSED' : 'CIRCUIT DIAGNOSTIC COMPLETE';
+      $('summary-heading').textContent = depleted ? 'Apparatus shield depleted' : correct / Math.max(attempted, 1) >= .8 ? 'Master Physicist Certification!' : 'Unit 11 Diagnostic Complete';
+      $('summary-score').textContent = String(state.score);
+      $('summary-accuracy').textContent = `${attempted ? Math.round(correct / attempted * 100) : 0}%`;
+      $('summary-health').textContent = `${state.health}/5`;
+      setChildren($('summary-sectors'), sectors.map((sector, id) => {
+        const indices = sectorQuestionIndices(id);
+        const count = indices.filter((i) => state.results[i] === 'correct').length;
+        const card = document.createElement('div');
+        card.className = 'summary-sector-result';
+        const title = document.createElement('strong');
+        title.textContent = sector.title + ': ';
+        const result = document.createElement('span');
+        result.className = 'mono text-xs font-bold text-emerald-300';
+        result.textContent = `${count} of ${indices.length} correct.`;
+        card.appendChild(title);
+        card.appendChild(result);
+        return card;
+      }));
+      setChildren($('summary-review'), allQuestions.map((question, index) => {
+        const card = document.createElement('article');
+        card.className = 'review-card';
+        const heading = document.createElement('h4');
+        heading.className = 'text-xs font-bold text-sky-300';
+        heading.textContent = `${String(index + 1).padStart(2, '0')} · ${sectors[question.sectorId].title} · ${
+          state.results[index] === 'correct' ? 'Correct' :
+          state.results[index] === 'wrong' ? 'Incorrect' : 'Not answered'
+        }`;
+        const prompt = document.createElement('p');
+        prompt.textContent = question.prompt;
+        const chosen = document.createElement('p');
+        const selected = state.selections[index];
+        chosen.textContent = selected === null
+          ? 'Your answer: Not answered'
+          : 'Your answer: ' + question.options[question.displayOrder[selected]];
+        const answer = document.createElement('p');
+        answer.className = 'text-emerald-300';
+        answer.textContent = 'Correct answer: ' + question.options[question.displayOrder[question.displayAnswer]];
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.className = 'cursor-pointer text-xs text-slate-400';
+        summary.textContent = 'Show all answer choices';
+        const options = document.createElement('ol');
+        options.className = 'mt-2 grid gap-1 pl-5 text-xs text-slate-400';
+        question.displayOrder.forEach(function (originalIndex, optionIndex) {
+          const item = document.createElement('li');
+          item.textContent = `${'ABCD'[optionIndex]}. ${question.options[originalIndex]}${optionIndex === question.displayAnswer ? ' · Correct' : ''}${
+            optionIndex === selected ? ' · Your choice' : ''
+          }`;
+          if (optionIndex === question.displayAnswer) item.className = 'text-emerald-300';
+          options.appendChild(item);
+        });
+        const review = document.createElement('button');
+        review.type = 'button';
+        review.textContent = 'Review this question';
+        review.addEventListener('click', function () {
+          state.reviewingSummary = true;
+          $('summary').classList.add('hidden');
+          $('summary').classList.remove('flex');
+          loadQuestion(index);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        details.appendChild(summary);
+        details.appendChild(options);
+        card.appendChild(heading);
+        card.appendChild(prompt);
+        card.appendChild(chosen);
+        card.appendChild(answer);
+        card.appendChild(details);
+        card.appendChild(review);
+        return card;
+      }));
+      $('summary').classList.remove('hidden'); $('summary').classList.add('flex');
+    }
+
+    function resetLab() {
+      state.index = 0; state.selected = null; state.answered = false;
+      state.score = 0; state.streak = 0; state.health = 5;
+      state.results = makeResults();
+      state.selections = makeSelections();
+      shuffleQuestionOptions();
+      state.reviewingSummary = false;
+      state.summaryDepleted = false;
+      state.sandbox = makeSandbox();
+      closeDiagnostic();
+      $('summary').classList.add('hidden'); $('summary').classList.remove('flex');
+      loadQuestion(0);
+    }
+
+    function runSandbox() {
+      if (currentQuestion().mode === 'theory') return;
+      const s = state.sandbox;
+      const id = currentQuestion().sectorId;
+      if (id === 0 && (currentQuestion().sectorIndex === 0 || currentQuestion().sectorIndex === 2)) { s.shoeSlip = 0; s.shoeTrial = true; }
+      if (id === 0 && currentQuestion().sectorIndex === 1) {
+        s.comparisonTrial = true;
+        s.glassBlockMoving = s.pull > .05 * s.frictionMass * 9.8;
+        s.glassBlockV = 0;
+        s.glassBlockX = 0;
+        s.sandpaperBlockMoving = s.pull > .70 * s.frictionMass * 9.8;
+        s.sandpaperBlockV = 0;
+        s.sandpaperBlockX = 0;
+      }
+      if (id === 0 && currentQuestion().sectorIndex === 3) {
+        s.blockTrial = true;
+        s.blockMoving = false;
+        s.blockV = 0;
+        s.blockX = 0;
+      }
+      if (id === 1 && currentQuestion().sectorIndex === 2) {
+        s.gravityComparisonTrial = true;
+        s.earthDropTime = 0;
+        s.moonDropTime = 0;
+      } else if (id === 1) { s.falling = true; s.drop = 0; s.dropV = 0; }
+      if (id === 2) {
+        s.forceTrial = true;
+        s.velocity = initialForceSpeed(currentQuestion());
+        s.goalSpeed = s.velocity;
+        s.cartX = 0;
+      }
+      if (id === 3) {
+        s.pushed = true;
+        s.pushElapsed = 0;
+      }
+      if (id === 4) { s.time = 0; s.playing = true; }
+      renderTrialFeedback(true);
+      tone(440);
+    }
+
+    function resizeCanvas() {
+      const rect = $('canvas-wrap').getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, label, labelOffsetY) {
+      const angle = Math.atan2(y2 - y1, x2 - x1), head = 9;
+      if (labelOffsetY === undefined) labelOffsetY = -10;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - .5), y2 - head * Math.sin(angle - .5));
+      ctx.lineTo(x2 - head * Math.cos(angle + .5), y2 - head * Math.sin(angle + .5));
+      ctx.closePath(); ctx.fill();
+      if (label) {
+        ctx.font = 'bold 12px "JetBrains Mono"';
+        ctx.textAlign = 'center';
+        const labelX = (x1 + x2) / 2;
+        const labelY = (y1 + y2) / 2 + labelOffsetY;
+        const labelWidth = ctx.measureText(label).width;
+        ctx.fillStyle = 'rgba(2, 6, 23, .94)';
+        ctx.fillRect(labelX - labelWidth / 2 - 5, labelY - 12, labelWidth + 10, 17);
+        ctx.fillStyle = color;
+        ctx.fillText(label, labelX, labelY);
+      }
+    }
+
+    function drawFrame(timestamp) {
+      const dt = Math.min((timestamp - (lastFrame || timestamp)) / 1000, .05);
+      lastFrame = timestamp; state.simTime += dt;
+      const rect = $('canvas-wrap').getBoundingClientRect();
+      const w = rect.width, h = rect.height, cx = w / 2, cy = h * .55, s = state.sandbox;
+      ctx.clearRect(0, 0, w, h);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 14px "JetBrains Mono"';
+      let readout = '';
+      if (currentQuestion().sectorId === 0 &&
+          (currentQuestion().sectorIndex === 0 || currentQuestion().sectorIndex === 2)) {
+        const mu = { ice: .05, wood: .60, sandpaper: .80 }[s.surface];
+        const maxGrip = mu * s.shoeLoad;
+        const friction = Math.min(s.shoePush, maxGrip);
+        const slipping = s.shoePush > maxGrip;
+        if (s.shoeTrial && slipping) s.shoeSlip = Math.min(45, (s.shoeSlip || 0) + dt * 30);
+        const floorY = cy + 40;
+        const shoeX = cx - 35 - (s.shoeSlip || 0);
+
+        ctx.strokeStyle = s.surface === 'ice' ? '#38bdf8' : s.surface === 'sandpaper' ? '#f59e0b' : '#64748b';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(w * .12, floorY); ctx.lineTo(w * .88, floorY); ctx.stroke();
+        ctx.lineWidth = 1;
+        for (let x = w * .14; x < w * .88; x += 16) {
+          ctx.beginPath(); ctx.moveTo(x, floorY + 4); ctx.lineTo(x + 7, floorY + 9); ctx.stroke();
+        }
+
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(shoeX + 8, floorY - 55, 22, 38);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(shoeX - 39, floorY - 18);
+        ctx.quadraticCurveTo(shoeX - 40, floorY - 31, shoeX - 27, floorY - 33);
+        ctx.lineTo(shoeX + 5, floorY - 33);
+        ctx.quadraticCurveTo(shoeX + 18, floorY - 33, shoeX + 27, floorY - 43);
+        ctx.quadraticCurveTo(shoeX + 35, floorY - 50, shoeX + 43, floorY - 42);
+        ctx.lineTo(shoeX + 57, floorY - 20);
+        ctx.quadraticCurveTo(shoeX + 61, floorY - 12, shoeX + 53, floorY - 10);
+        ctx.lineTo(shoeX - 29, floorY - 10);
+        ctx.quadraticCurveTo(shoeX - 40, floorY - 10, shoeX - 39, floorY - 18);
+        ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(shoeX - 21, floorY - 28);
+        ctx.lineTo(shoeX + 3, floorY - 28);
+        ctx.quadraticCurveTo(shoeX + 14, floorY - 28, shoeX + 22, floorY - 38);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(shoeX + 2, floorY - 27);
+        ctx.lineTo(shoeX + 13, floorY - 24);
+        ctx.moveTo(shoeX - 1, floorY - 23);
+        ctx.lineTo(shoeX + 10, floorY - 20);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(shoeX - 39, floorY - 12);
+        ctx.lineTo(shoeX + 56, floorY - 12);
+        ctx.lineTo(shoeX + 59, floorY - 7);
+        ctx.quadraticCurveTo(shoeX + 58, floorY - 5, shoeX + 53, floorY - 5);
+        ctx.lineTo(shoeX - 30, floorY - 5);
+        ctx.quadraticCurveTo(shoeX - 39, floorY - 5, shoeX - 39, floorY - 12);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(shoeX - 31, floorY - 8);
+        ctx.lineTo(shoeX + 51, floorY - 8);
+        ctx.stroke();
+
+        const contactX = shoeX + 10;
+        drawArrow(contactX, floorY - 48, contactX - 82, floorY - 48, '#f59e0b', `Shoe→ground ${friction.toFixed(0)}N`, -14);
+        drawArrow(contactX, floorY - 5, contactX + 82, floorY - 5, '#10b981', `Ground→shoe ${friction.toFixed(0)}N`, 18);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '12px "JetBrains Mono"';
+        ctx.fillText('Equal forces · acting on different objects', cx, floorY + 32);
+        readout = slipping
+          ? `Grip limit ${maxGrip.toFixed(0)} N | shoe slips`
+          : `Static friction ${friction.toFixed(0)} N | shoe grips`;
+      } else if (currentQuestion().sectorId === 0 && currentQuestion().sectorIndex === 1) {
+        const panelWidth = w / 2;
+        const blockWidth = 48;
+        const trackLength = Math.max(1, panelWidth - 80);
+        const comparisons = [
+          { title: 'SMOOTH GLASS', mu: .05, key: 'glass' },
+          { title: 'SANDPAPER', mu: .70, key: 'sandpaper' }
+        ];
+        comparisons.forEach(function (item, index) {
+          const panelX = index * panelWidth;
+          const friction = item.mu * s.frictionMass * 9.8;
+          const movingKey = item.key + 'BlockMoving';
+          const speedKey = item.key + 'BlockV';
+          const positionKey = item.key + 'BlockX';
+          const netPull = s.pull - friction;
+
+          if (s.comparisonTrial) {
+            if (!s[movingKey] && s.pull > friction) s[movingKey] = true;
+            if (s[movingKey]) {
+              s[speedKey] = Math.max(0, s[speedKey] + (netPull / s.frictionMass) * dt);
+              if (s[speedKey] === 0 && netPull < 0) s[movingKey] = false;
+              if (s[movingKey]) {
+                s[positionKey] = ((s[positionKey] || 0) + s[speedKey] * dt * 24) % trackLength;
+              }
+            }
+          }
+
+          const trackX = panelX + 16;
+          const y = cy - 18;
+          const x = trackX + (s[positionKey] || 0);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.font = 'bold 12px "JetBrains Mono"';
+          ctx.fillText(item.title, panelX + panelWidth / 2, 80);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '11px "JetBrains Mono"';
+          ctx.fillText(`2 kg · friction ${friction.toFixed(1)} N`, panelX + panelWidth / 2, 101);
+          ctx.strokeStyle = '#475569';
+          ctx.beginPath();
+          ctx.moveTo(trackX, y + 40);
+          ctx.lineTo(trackX + trackLength + blockWidth, y + 40);
+          ctx.stroke();
+          ctx.fillStyle = item.key === 'glass' ? '#38bdf8' : '#f59e0b';
+          ctx.fillRect(x, y, blockWidth, 36);
+          ctx.fillStyle = '#020617';
+          ctx.font = 'bold 11px Inter';
+          ctx.fillText('2 kg', x + blockWidth / 2, y + 22);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '11px "JetBrains Mono"';
+          ctx.fillText(`Speed: ${s[speedKey].toFixed(2)} m/s`, panelX + panelWidth / 2, y + 68);
+        });
+        ctx.strokeStyle = '#334155';
+        ctx.beginPath();
+        ctx.moveTo(panelWidth, 55);
+        ctx.lineTo(panelWidth, h - 24);
+        ctx.stroke();
+        readout = `Same pull on both: ${s.pull} N`;
+      } else if (currentQuestion().sectorId === 0) {
+        const spaceForceComparison = currentQuestion().sectorIndex === 3;
+        const mu = { ice: .05, wood: .30, sandpaper: .70, space: 0 }[s.surface];
+        const friction = mu * s.frictionMass * 9.8;
+        const netPull = spaceForceComparison ? s.pull - s.pushForce : s.pull - friction;
+        const trackStart = w * .12;
+        const trackLength = Math.max(1, w * .76 - 65);
+
+        if (s.blockTrial) {
+          if (spaceForceComparison) {
+            s.blockV += (netPull / s.frictionMass) * dt;
+            s.blockMoving = Math.abs(s.blockV) > .001;
+            if (s.blockMoving) {
+              const nextX = ((s.blockX || 0) + s.blockV * dt * 30) % trackLength;
+              s.blockX = (nextX + trackLength) % trackLength;
+            }
+          } else {
+            if (!s.blockMoving && s.pull > friction) s.blockMoving = true;
+            if (s.blockMoving) {
+              s.blockV = Math.max(0, s.blockV + (netPull / s.frictionMass) * dt);
+              if (s.blockV === 0 && netPull < 0) s.blockMoving = false;
+              if (s.blockMoving) {
+                s.blockX = ((s.blockX || 0) + s.blockV * dt * 30) % trackLength;
+              }
+            }
+          }
+        }
+
+        const x = trackStart + (s.blockX || 0), y = cy;
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(x, y, 65, 45);
+        ctx.fillStyle = '#0b1120'; ctx.font = 'bold 12px Inter'; ctx.fillText(`${s.frictionMass} kg`, x + 32, y + 27);
+        ctx.strokeStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(w * .1, y + 48); ctx.lineTo(w * .9, y + 48); ctx.stroke();
+        const pullLength = Math.max(14, Math.min(90, s.pull * 3));
+        const frictionLength = Math.max(14, Math.min(90, friction * 3));
+        if (spaceForceComparison) {
+          if (s.pull > 0) drawArrow(x + 65, y + 13, x + 65 + pullLength, y + 13, '#10b981', `Pull ${s.pull}N`, -14);
+          const pushLength = Math.max(14, Math.min(90, s.pushForce * 3));
+          if (s.pushForce > 0) drawArrow(x, y + 47, x - pushLength, y + 47, '#f43f5e', `Push ${s.pushForce}N`, 18);
+          const motion = !s.blockTrial ? 'trial not run'
+            : Math.abs(netPull) < .001
+              ? Math.abs(s.blockV) < .001 ? 'balanced · at rest' : 'balanced · keeps moving'
+              : netPull > 0 ? 'pull greater · moves right' : 'push greater · moves left';
+          readout = `Space · pull 5 N | push ${s.pushForce} N | ${motion}`;
+        } else {
+          if (s.pull > 0) drawArrow(x + 65, y + 13, x + 65 + pullLength, y + 13, '#10b981', `Applied ${s.pull}N`, -14);
+          if (friction > 0) drawArrow(x, y + 47, x - frictionLength, y + 47, '#f43f5e', `Friction limit ${friction.toFixed(1)}N`, 18);
+          const motion = !s.blockTrial ? 'trial not run'
+            : s.blockMoving && Math.abs(netPull) < .15 ? 'steady speed'
+            : s.blockMoving ? 'speed changing'
+            : 'at rest';
+          readout = `Pull ${s.pull} N | friction ${friction.toFixed(1)} N | ${motion} | speed ${s.blockV.toFixed(2)} m/s`;
+        }
+      } else if (currentQuestion().sectorId === 1) {
+        if (currentQuestion().sectorIndex === 2) {
+          const panelWidth = w / 2;
+          const fallDistance = 10;
+          const top = 112;
+          const ground = h - 55;
+          const comparisons = [
+            { body: 'EARTH', g: 9.8, key: 'earth' },
+            { body: 'MOON', g: 1.6, key: 'moon' }
+          ];
+          comparisons.forEach(function (item, index) {
+            const panelX = index * panelWidth;
+            const flightTime = Math.sqrt(2 * fallDistance / item.g);
+            const timeKey = item.key + 'DropTime';
+            if (s.gravityComparisonTrial) s[timeKey] = Math.min(flightTime, s[timeKey] + dt);
+            const elapsed = s.gravityComparisonTrial ? s[timeKey] : 0;
+            const progress = Math.min(1, elapsed / flightTime);
+            const y = top + (ground - top) * progress * progress;
+            const ballX = panelX + panelWidth * .4;
+            const featherX = panelX + panelWidth * .62;
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = 'bold 13px "JetBrains Mono"';
+            ctx.fillText(item.body, panelX + panelWidth / 2, 82);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px "JetBrains Mono"';
+            ctx.fillText(`g = ${item.g} N/kg`, panelX + panelWidth / 2, 100);
+            ctx.strokeStyle = '#475569';
+            ctx.beginPath();
+            ctx.moveTo(ballX - 30, top - 8);
+            ctx.lineTo(ballX - 30, ground + 8);
+            ctx.moveTo(featherX + 30, top - 8);
+            ctx.lineTo(featherX + 30, ground + 8);
+            ctx.moveTo(panelX + 18, ground + 12);
+            ctx.lineTo(panelX + panelWidth - 18, ground + 12);
+            ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(ballX, y, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.ellipse(featherX, y, 4, 11, .3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '10px "JetBrains Mono"';
+            ctx.fillText('BALL', ballX, ground + 31);
+            ctx.fillText('FEATHER', featherX, ground + 31);
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = 'bold 12px "JetBrains Mono"';
+            ctx.fillText(
+              s.gravityComparisonTrial ? `Timer: ${elapsed.toFixed(2)} s` : 'Timer: --',
+              panelX + panelWidth / 2,
+              h - 8
+            );
+          });
+          ctx.strokeStyle = '#334155';
+          ctx.beginPath();
+          ctx.moveTo(panelWidth, 48);
+          ctx.lineTo(panelWidth, h - 4);
+          ctx.stroke();
+          const earthDone = s.earthDropTime >= Math.sqrt(20 / 9.8);
+          const moonDone = s.moonDropTime >= Math.sqrt(20 / 1.6);
+          readout = !s.gravityComparisonTrial
+            ? 'Run the same-height Earth and Moon drops to compare'
+            : `Earth ${s.earthDropTime.toFixed(2)} s${earthDone ? ' landed' : ''} | Moon ${s.moonDropTime.toFixed(2)} s${moonDone ? ' landed' : ''}`;
+        } else {
+          const g = { Earth: 9.8, Moon: 1.6, Space: 0 }[s.body];
+          const weight = s.gravityMass * g;
+          if (s.falling && g) { s.dropV = (s.dropV || 0) + g * dt * 8; s.drop = Math.min(1, (s.drop || 0) + s.dropV * dt); }
+          const y = 55 + (h - 115) * (s.drop || 0);
+          ctx.strokeStyle = '#38bdf8'; ctx.strokeRect(cx - 65, 42, 130, h - 92);
+          ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(cx - 22, y, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.ellipse(cx + 22, y, 5, 12, .3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.fillText(`${s.body} · vacuum drop`, cx, 30);
+          ctx.fillText(`${s.gravityMass} kg mass · ${weight.toFixed(1)} N weight`, cx, h - 32);
+          readout = `g=${g} N/kg | W=mg=${weight.toFixed(1)} N`;
+        }
+      } else if (currentQuestion().sectorId === 2) {
+        const net = s.right - s.left;
+        const trackStart = w * .12;
+        const trackLength = Math.max(1, w * .76 - 70);
+        if (s.forceTrial) {
+          if (currentQuestion().sectorIndex !== 0) {
+            const smoothingRate = 5;
+            const acceleration = net * .05;
+            s.goalSpeed = s.velocity + acceleration / smoothingRate;
+            s.velocity += (s.goalSpeed - s.velocity) * (1 - Math.exp(-smoothingRate * dt));
+          }
+          const movement = s.velocity * dt * 18;
+          s.cartX = (((s.cartX || 0) + movement) % trackLength + trackLength) % trackLength;
+        }
+        const x = trackStart + (s.cartX || 0);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(x, cy - 20, 70, 40);
+        ctx.fillStyle = '#0b1120'; ctx.font = 'bold 11px Inter'; ctx.fillText(`${Math.abs(s.velocity).toFixed(1)} m/s`, x + 35, cy + 5);
+        if (s.left) drawArrow(x, cy - 9, x - Math.min(85, s.left), cy - 9, '#f43f5e', `${s.left}N`, -14);
+        if (s.right) drawArrow(x + 70, cy + 9, x + 70 + Math.min(85, s.right), cy + 9, '#10b981', `${s.right}N`, 18);
+        readout = `Resultant force=${Math.abs(net)} N ${net === 0 ? 'balanced' : net > 0 ? 'forward' : 'backward'} | ` +
+          (currentQuestion().sectorIndex === 0 ? `speed=${s.velocity.toFixed(1)} m/s` :
+            s.forceTrial ? `speed=${Math.abs(s.velocity).toFixed(1)} m/s | goal speed=${Math.abs(s.goalSpeed).toFixed(1)} m/s` +
+              (net === 0 ? ' | balanced' : ' | moving toward greater force') : 'run trial to observe') +
+          (s.forceTrial ? '' : ' | press Run to start');
+      } else if (currentQuestion().sectorId === 3) {
+        if (s.pushed) {
+          s.pushElapsed = (s.pushElapsed || 0) + dt;
+        }
+        const approachDuration = .45;
+        const contactPause = .25;
+        const contactShift = 12.5 * Math.min(1, (s.pushElapsed || 0) / approachDuration);
+        const separation = Math.min(w * .22, Math.max(0, (s.pushElapsed || 0) - approachDuration - contactPause) * 30);
+        const ax = cx - 75 + contactShift - separation, bx = cx + 15 - contactShift + separation;
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(ax, cy - 20, 65, 40);
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(bx, cy - 20, 65, 40);
+        ctx.fillStyle = '#0b1120'; ctx.font = 'bold 11px Inter';
+        ctx.fillText(`A ${s.massA}kg`, ax + 32, cy + 5); ctx.fillText(`B ${s.massB}kg`, bx + 32, cy + 5);
+        drawArrow(ax, cy - 27, ax - 35, cy - 27, '#f43f5e', `${s.push}N`);
+        drawArrow(bx + 65, cy - 27, bx + 100, cy - 27, '#10b981', `${s.push}N`);
+        readout = `Equal and opposite forces: ${s.push} N`;
+      } else {
+        const t1 = s.leg1Time, tr = s.rest, t2 = s.leg2Time, totalT = t1 + tr + t2;
+        if (s.playing) s.time = ((s.time || 0) + dt) % totalT;
+        const gx = w * .18, gy = 82, gw = w * .74, gh = h * .58;
+        const maxD = s.leg1 + s.leg2;
+        const px = (t) => gx + t / totalT * gw, py = (d) => gy + gh - d / maxD * gh;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 14px "JetBrains Mono"';
+        ctx.fillText('DISTANCE–TIME GRAPH', w / 2, 28);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx, gy + gh);
+        ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+        ctx.font = '10px "JetBrains Mono"';
+        ctx.fillStyle = '#94a3b8';
+        for (let tick = 0; tick <= 5; tick++) {
+          const time = totalT * tick / 5;
+          const x = px(time);
+          const distance = maxD * tick / 5;
+          const y = py(distance);
+          ctx.strokeStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.moveTo(x, gy);
+          ctx.lineTo(x, gy + gh);
+          ctx.moveTo(gx, y);
+          ctx.lineTo(gx + gw, y);
+          ctx.stroke();
+          ctx.fillText(time.toFixed(0), x, gy + gh + 15);
+          ctx.textAlign = 'right';
+          ctx.fillText(distance.toFixed(0), gx - 7, y + 3);
+          ctx.textAlign = 'center';
+        }
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '11px "JetBrains Mono"';
+        ctx.fillText('Time (s)', gx + gw / 2, gy + gh + 34);
+        ctx.save();
+        ctx.translate(22, gy + gh / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Distance (m)', 0, 0);
+        ctx.restore();
+        ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(px(t1), py(s.leg1)); ctx.lineTo(px(t1 + tr), py(s.leg1)); ctx.lineTo(px(totalT), py(maxD)); ctx.stroke();
+        const t = s.time || 0;
+        const d = t <= t1 ? s.leg1 * t / t1 : t <= t1 + tr ? s.leg1 : s.leg1 + s.leg2 * (t - t1 - tr) / t2;
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(px(t), py(d), 6, 0, Math.PI * 2); ctx.fill();
+        readout = `Average speed=${(maxD / totalT).toFixed(1)} m/s | t=${t.toFixed(1)} s`;
+      }
+      $('readout').textContent = readout;
+      requestAnimationFrame(drawFrame);
+    }
+
+    $('submit').addEventListener('click', submitAnswer);
+    $('continue').addEventListener('click', nextQuestion);
+    $('return-summary').addEventListener('click', () => showSummary(state.summaryDepleted));
+    $('sandbox-run').addEventListener('click', runSandbox);
+    $('sandbox-reset').addEventListener('click', () => {
+      const keep = state.sandbox;
+      if (currentQuestion().sectorId === 0) Object.assign(keep, {
+        blockX: 0, blockV: 0, blockMoving: false, blockTrial: false,
+        comparisonTrial: false,
+        glassBlockMoving: false, glassBlockV: 0, glassBlockX: 0,
+        sandpaperBlockMoving: false, sandpaperBlockV: 0, sandpaperBlockX: 0,
+        shoeSlip: 0, shoeTrial: false
+      });
+      if (currentQuestion().sectorId === 1) Object.assign(keep, {
+        falling: false, drop: 0, dropV: 0,
+        gravityComparisonTrial: false, earthDropTime: 0, moonDropTime: 0
+      });
+      if (currentQuestion().sectorId === 2) Object.assign(keep, {
+        forceTrial: false,
+        velocity: initialForceSpeed(currentQuestion()),
+        goalSpeed: initialForceSpeed(currentQuestion()),
+        cartX: 0
+      });
+      if (currentQuestion().sectorId === 3) Object.assign(keep, {
+        pushed: false, pushElapsed: 0
+      });
+      if (currentQuestion().sectorId === 4) Object.assign(keep, { time: 0, playing: true });
+      renderControls();
+    });
+    $('deep-dive').addEventListener('click', () => {
+      if (!lastIncorrect) return;
+      $('misconception').textContent = lastIncorrect.why;
+      $('diagnostic-science').textContent = lastIncorrect.science;
+      $('diagnostic').classList.remove('hidden'); $('diagnostic').classList.add('flex');
+    });
+    $('close-diagnostic').addEventListener('click', closeDiagnostic);
+    $('restart').addEventListener('click', resetLab);
+    $('sound-button').addEventListener('click', () => {
+      state.sound = !state.sound;
+      $('sound-button').textContent = state.sound ? '🔊' : '🔇';
+      $('sound-button').setAttribute('aria-label', state.sound ? 'Mute sound' : 'Enable sound');
+    });
+    $('diagnostic').addEventListener('click', (event) => { if (event.target === $('diagnostic')) closeDiagnostic(); });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+      if (event.target instanceof HTMLButtonElement && ['Space', 'Enter'].indexOf(event.code) >= 0) return;
+      if (!$('diagnostic').classList.contains('hidden')) {
+        if (['Space', 'Enter', 'Escape'].indexOf(event.code) >= 0) { event.preventDefault(); closeDiagnostic(); }
+        return;
+      }
+      if (!$('summary').classList.contains('hidden')) {
+        if (['Space', 'Enter'].indexOf(event.code) >= 0) { event.preventDefault(); resetLab(); }
+        return;
+      }
+      if (event.code === 'Space' || event.code === 'Enter') {
+        event.preventDefault();
+        if (state.answered) nextQuestion();
+        else if (state.selected !== null) submitAnswer();
+        else runSandbox();
+      }
+    });
+    window.addEventListener('resize', resizeCanvas);
+    shuffleQuestionOptions();
+    resizeCanvas();
+    loadQuestion(0);
+    requestAnimationFrame(drawFrame);
+  </script>
+</body>
+</html>
